@@ -1,0 +1,8 @@
+{
+  "file": "validator.js",
+  "language": "javascript",
+  "bugs": [
+    { "type": "missing_null_check", "category": "correctness", "line": 2 },
+    { "type": "off_by_one", "category": "correctness", "line": 9 }
+  ]
+}

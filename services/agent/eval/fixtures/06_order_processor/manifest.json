@@ -1,0 +1,7 @@
+{
+  "file": "orderProcessor.js",
+  "language": "javascript",
+  "bugs": [
+    { "type": "race_condition", "category": "concurrency", "line": 6 }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "file": "db.js",
+  "language": "javascript",
+  "bugs": [
+    { "type": "sql_injection", "category": "security", "line": 2 },
+    { "type": "missing_null_check", "category": "correctness", "line": 7 }
+  ]
+}

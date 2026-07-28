@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Program Files/Google/Chrome/Application/**)",
+      "Read(//c/Program Files \\\\\\(x86\\\\\\)/Microsoft/Edge/Application/**)",
+      "Bash('/c/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --disable-gpu --screenshot=/c/Users/habib/AppData/Local/Temp/claude/c--Users-habib-sentinel/409eea0b-4b92-4ba8-9562-7a5ded77d639/scratchpad/reviews.png --window-size=1400,1000 http://localhost:3000/)",
+      "Bash('/c/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --disable-gpu --virtual-time-budget=5000 --screenshot=/c/Users/habib/AppData/Local/Temp/claude/c--Users-habib-sentinel/409eea0b-4b92-4ba8-9562-7a5ded77d639/scratchpad/evaluations2.png --window-size=1400,700 http://localhost:3000/evaluations)",
+      "Bash('/c/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --disable-gpu --virtual-time-budget=5000 --dump-dom http://localhost:3000/evaluations)",
+      "Bash(node -e ' *)",
+      "Bash(python -c ' *)",
+      "Bash('/c/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --disable-gpu --run-all-compositor-stages-before-draw --virtual-time-budget=8000 --screenshot=/c/Users/habib/AppData/Local/Temp/claude/c--Users-habib-sentinel/409eea0b-4b92-4ba8-9562-7a5ded77d639/scratchpad/evaluations3.png --window-size=1400,700 http://localhost:3000/evaluations)",
+      "Bash('/c/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --disable-gpu --run-all-compositor-stages-before-draw --virtual-time-budget=15000 --screenshot=/c/Users/habib/AppData/Local/Temp/claude/c--Users-habib-sentinel/409eea0b-4b92-4ba8-9562-7a5ded77d639/scratchpad/evaluations4.png --window-size=1400,700 http://localhost:3000/evaluations)",
+      "Bash('/c/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --disable-gpu --run-all-compositor-stages-before-draw --virtual-time-budget=4000 --screenshot=/c/Users/habib/AppData/Local/Temp/claude/c--Users-habib-sentinel/409eea0b-4b92-4ba8-9562-7a5ded77d639/scratchpad/evaluations6.png --window-size=1400,700 http://localhost:3000/evaluations)",
+      "Bash(curl -s -o /dev/null -w \"bogus review id: %{http_code}\\\\n\" http://localhost:3000/reviews/00000000-0000-0000-0000-000000000000)",
+      "Bash(curl -s -o /dev/null -w \"malformed id: %{http_code}\\\\n\" http://localhost:3000/reviews/not-a-uuid)",
+      "Bash(curl -s http://localhost:3000/reviews/not-a-uuid)"
+    ]
+  }
+}

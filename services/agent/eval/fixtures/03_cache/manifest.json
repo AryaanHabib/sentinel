@@ -1,0 +1,8 @@
+{
+  "file": "sample.py",
+  "language": "python",
+  "bugs": [
+    { "type": "race_condition", "category": "concurrency", "line": 8 },
+    { "type": "missing_null_check", "category": "correctness", "line": 16 }
+  ]
+}

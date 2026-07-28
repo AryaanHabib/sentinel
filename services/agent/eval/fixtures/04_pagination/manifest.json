@@ -1,0 +1,8 @@
+{
+  "file": "pagination.js",
+  "language": "javascript",
+  "bugs": [
+    { "type": "off_by_one", "category": "correctness", "line": 4 },
+    { "type": "off_by_one", "category": "correctness", "line": 8 }
+  ]
+}

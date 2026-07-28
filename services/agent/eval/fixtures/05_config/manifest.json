@@ -1,0 +1,8 @@
+{
+  "file": "sample.py",
+  "language": "python",
+  "bugs": [
+    { "type": "hardcoded_secret", "category": "security", "line": 4 },
+    { "type": "hardcoded_secret", "category": "security", "line": 14 }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "file": "sample.py",
+  "language": "python",
+  "bugs": [
+    { "type": "hardcoded_secret", "category": "security", "line": 3 },
+    { "type": "race_condition", "category": "concurrency", "line": 16 }
+  ]
+}

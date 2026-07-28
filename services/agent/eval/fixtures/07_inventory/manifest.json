@@ -1,0 +1,8 @@
+{
+  "file": "sample.py",
+  "language": "python",
+  "bugs": [
+    { "type": "off_by_one", "category": "correctness", "line": 4 },
+    { "type": "off_by_one", "category": "correctness", "line": 12 }
+  ]
+}

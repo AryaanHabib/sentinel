@@ -1,0 +1,8 @@
+{
+  "file": "auth.js",
+  "language": "javascript",
+  "bugs": [
+    { "type": "hardcoded_secret", "category": "security", "line": 1 },
+    { "type": "off_by_one", "category": "correctness", "line": 5 }
+  ]
+}
