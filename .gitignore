@@ -6,3 +6,7 @@ dist/
 services/ingestion/ingestion
 __pycache__/
 *.pyc
+
+# demo-repo/ is its own independent git repository (a seeded test target
+# meant to be pushed to its own GitHub remote), not a submodule of this one.
+/demo-repo/
