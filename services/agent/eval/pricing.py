@@ -17,6 +17,7 @@ PRICING: dict[str, ModelPricing] = {
     "gpt-4-turbo": ModelPricing(prompt_per_1k=0.01, completion_per_1k=0.03),
     "gpt-4o": ModelPricing(prompt_per_1k=0.005, completion_per_1k=0.015),
     "gpt-4o-mini": ModelPricing(prompt_per_1k=0.00015, completion_per_1k=0.0006),
+    "gpt-6-luna": ModelPricing(prompt_per_1k=0.0001, completion_per_1k=0.0005),
     "text-embedding-3-small": ModelPricing(prompt_per_1k=0.00002, completion_per_1k=0.0),
     "text-embedding-3-large": ModelPricing(prompt_per_1k=0.00013, completion_per_1k=0.0),
 }

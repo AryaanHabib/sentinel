@@ -9,6 +9,18 @@ from .models import CandidateFinding, Pass1Response, VerificationResult
 from .usage import Usage
 from .vectorstore import ChunkMeta
 
+
+import os
+
+# Older models accept temperature=0 for consistent output; newer ones
+# (e.g. gpt-6-luna) only allow their default. Only send it if configured.
+_TEMPERATURE = os.getenv("AGENT_TEMPERATURE")
+
+
+def _sampling_kwargs() -> dict:
+    return {"temperature": float(_TEMPERATURE)} if _TEMPERATURE else {}
+
+
 logger = logging.getLogger("agent.llm")
 
 PASS1_SYSTEM_PROMPT = (
@@ -63,8 +75,8 @@ async def run_pass1(
             {"role": "user", "content": user_prompt},
         ],
         response_format={"type": "json_object"},
-        temperature=0,
-    )
+        **_sampling_kwargs(),
+        )
     usage = Usage.from_openai(resp.usage)
     raw = resp.choices[0].message.content or "{}"
 
@@ -107,7 +119,7 @@ async def run_pass2(
             {"role": "user", "content": user_prompt},
         ],
         response_format={"type": "json_object"},
-        temperature=0,
+        **_sampling_kwargs(),
     )
     usage = Usage.from_openai(resp.usage)
     raw = resp.choices[0].message.content or ""
