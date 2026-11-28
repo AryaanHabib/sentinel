@@ -10,7 +10,7 @@ class PlantedBug:
     type: str
     category: str
     line: int
-
+    alt_lines: list[int] = field(default_factory=list)
 
 @dataclass
 class MatchResult:
@@ -59,7 +59,7 @@ def match_findings(
         best: CandidateFinding | None = None
         best_distance: int | None = None
         for f in remaining:
-            distance = abs(f.diff_position - bug.line)
+            distance = min(abs(f.diff_position - l) for l in [bug.line, *bug.alt_lines])
             if distance <= line_tolerance and (best_distance is None or distance < best_distance):
                 best = f
                 best_distance = distance

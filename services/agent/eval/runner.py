@@ -65,7 +65,10 @@ def load_fixtures() -> list[FixtureCase]:
         manifest = json.loads(manifest_path.read_text())
         fixture_dir = manifest_path.parent
         source_path = fixture_dir / manifest["file"]
-        bugs = [PlantedBug(type=b["type"], category=b["category"], line=b["line"]) for b in manifest["bugs"]]
+        bugs = [
+            PlantedBug(type=b["type"], category=b["category"], line=b["line"], alt_lines=b.get("alt_lines", []))
+            for b in manifest["bugs"]
+        ]
         cases.append(
             FixtureCase(
                 name=fixture_dir.name,
@@ -254,7 +257,17 @@ async def main() -> None:
                 "fixture complete",
                 extra={"fixture": fixture.name, "status": status, "latency_ms": result.latency_ms},
             )
-
+        errored = [r.fixture.name for r in results if r.error]
+        if errored:
+            notes = (
+                f"{len(errored)} of {len(results)} fixtures errored ({', '.join(errored)}); "
+                "no scores recorded because an error is not the same as a wrong answer."
+            )
+            await eval_db.fail_eval_run(pool, eval_run_id, notes=notes)
+            for r in results:
+                if r.error:
+                    print(f"{r.fixture.name:<22} ERROR: {r.error}")
+            raise SystemExit(f"Eval run marked as failed: {notes}")
         total_tp = sum(r.true_positives for r in results)
         total_fp = sum(r.false_positives for r in results)
         total_fn = sum(r.false_negatives for r in results)
