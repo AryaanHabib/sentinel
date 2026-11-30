@@ -142,7 +142,7 @@ planted bugs — SQL injection, hardcoded secrets, off-by-one errors, missing
 null checks, and race conditions — each paired with a manifest of exactly
 what was seeded and where.
 
-The harness (`make eval`) feeds every fixture through the *identical* agent
+The harness (`make eval`) feeds every fixture through the _identical_ agent
 pipeline described above — chunk, embed, retrieve, analyze, verify — without
 posting anything to GitHub, matches the surviving findings back to the
 planted bugs, and computes:
@@ -155,13 +155,36 @@ Each run writes one `eval_runs` row (aggregate metrics) and one `eval_cases`
 row per fixture to Postgres, which is what the dashboard's **Evaluations**
 page charts over time.
 
-| Metric | Value |
-|---|---|
-| Precision | _results pending final run_ |
-| Recall | _results pending final run_ |
-| F1 | _results pending final run_ |
-| Avg. cost / fixture | _results pending final run_ |
-| Avg. latency / fixture | _results pending final run_ |
+### Results
+
+Averages over 3 runs per configuration, GPT-6 Luna (`gpt-6-luna`), 10 fixtures, November 2026.
+The model only supports its default temperature, so individual runs vary by several points;
+treat single-run numbers as noisy.
+
+| Metric                 | Full pipeline (with verification) | Pass 1 only (`--skip-verify`) |
+| ---------------------- | --------------------------------- | ----------------------------- |
+| Precision              | **0.88**                          | 0.82                          |
+| Recall                 | 0.81                              | **0.87**                      |
+| F1                     | 0.84                              | 0.85                          |
+| Avg. cost / fixture    | $0.00047                          | $0.00031                      |
+| Avg. latency / fixture | 8.3 s                             | 4.9 s                         |
+
+**What the ablation shows:** the verification pass does what it is designed for, cutting
+false positives (precision +6 points), but it also discards some real bugs (recall −6 points),
+so F1 is roughly flat while cost rises ~50%. I keep it on by default because a reviewer that
+posts wrong comments loses developers' trust quickly.
+
+**Known limitations of this benchmark:**
+
+- Every fixture is a single new file, so it never exercises the case verification is built
+  for: a finding that looks wrong in one chunk but is handled elsewhere in the same PR.
+- 10 fixtures and 3 runs is small; differences of a few points are suggestive, not conclusive.
+- Matching is by line (±2, plus optional `alt_lines`), not by what the comment says.
+
+**Next steps:** multi-file fixtures, more runs, and verifying only low-confidence findings
+to cut cost without losing recall.
+
+To reproduce: `python -m eval.runner` (full) and `python -m eval.runner --skip-verify` (ablation).
 
 ## Engineering notes
 
@@ -169,7 +192,7 @@ A few problems here were harder than they first looked:
 
 - **GitHub's diff-position addressing.** Review comments aren't placed by
   file line number — they're placed by `position`, an index into the raw
-  diff text that starts at 1 on the line *below* a file's first `@@` hunk
+  diff text that starts at 1 on the line _below_ a file's first `@@` hunk
   header and keeps incrementing through every subsequent line, including
   later hunk headers in the same file, until the next file begins. Get this
   wrong and comments land on the wrong line, or GitHub rejects the whole
@@ -179,7 +202,7 @@ A few problems here were harder than they first looked:
   position arithmetic independently verifiable, without depending on any
   LLM behavior to test it.
 - **Two-pass false-positive reduction.** Pass 1 is deliberately generous —
-  flag anything plausible. Pass 2 re-retrieves context *per candidate* and
+  flag anything plausible. Pass 2 re-retrieves context _per candidate_ and
   asks the model to verify or drop its own finding against that context.
   Splitting "notice" from "confirm" into two separate calls, each with its
   own retrieval, catches issues that look real in a single chunk but are

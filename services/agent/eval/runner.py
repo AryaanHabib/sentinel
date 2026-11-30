@@ -117,7 +117,9 @@ def _git_sha() -> Optional[str]:
         return None
 
 
-async def run_fixture(client: AsyncOpenAI, settings: Settings, fixture: FixtureCase) -> CaseResult:
+async def run_fixture(
+    client: AsyncOpenAI, settings: Settings, fixture: FixtureCase, skip_verify: bool = False
+) -> CaseResult:
     started = time.monotonic()
     try:
         diff_text = build_new_file_diff(fixture.file_path, fixture.source)
@@ -144,7 +146,9 @@ async def run_fixture(client: AsyncOpenAI, settings: Settings, fixture: FixtureC
                 chat_usage += usage
                 candidates.extend(found)
 
-            if candidates:
+            if skip_verify:
+                findings = candidates          # ablation: keep every pass-1 finding, unverified
+            elif candidates:
                 cand_batch = await embeddings.embed_texts(
                     client, settings.embedding_model, [c.description for c in candidates]
                 )
@@ -209,6 +213,9 @@ def _finding_to_dict(f: CandidateFinding) -> dict:
 async def main() -> None:
     parser = argparse.ArgumentParser(description="Run the fixture-based agent review eval harness.")
     parser.add_argument("--only", help="Only run the fixture with this directory name (e.g. 01_user_lookup)")
+    parser.add_argument(
+        "--skip-verify", action="store_true", help="Ablation: skip pass 2 and keep every pass-1 finding"
+    )
     args = parser.parse_args()
 
     settings = load_eval_settings()
@@ -224,14 +231,15 @@ async def main() -> None:
     )
     await pool.open()
 
-    run_name = f"fixture-eval-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
+    mode = "no-verify" if args.skip_verify else "full"
+    run_name = f"fixture-eval-{mode}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
     eval_run_id = await eval_db.create_eval_run(pool, run_name, settings.chat_model, _git_sha())
     logger.info("eval run started", extra={"eval_run_id": eval_run_id, "fixture_count": len(fixtures)})
 
     try:
         results: list[CaseResult] = []
         for fixture in fixtures:
-            result = await run_fixture(client, settings, fixture)
+            result = await run_fixture(client, settings, fixture, skip_verify=args.skip_verify)
             results.append(result)
 
             await eval_db.insert_eval_case(
